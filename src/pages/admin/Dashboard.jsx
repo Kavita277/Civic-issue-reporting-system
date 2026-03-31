@@ -2,14 +2,14 @@
 
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { getIssues, getCategories, reportIssue, updateIssueStatus } from '../services/api';
+import { getIssues, getCategories, reportIssue, updateIssueStatus } from '../../services/api';
 
 // Import images
-import buildingImg from '../assets/building.png';
-import potholeImg from '../assets/pothole.png';
-import streetlightImg from '../assets/streetlight.png';
-import binsImg from '../assets/bins.png';
-import mapImg from '../assets/map.png';
+import buildingImg from '../../assets/building.png';
+import potholeImg from '../../assets/pothole.png';
+import streetlightImg from '../../assets/streetlight.png';
+import binsImg from '../../assets/bins.png';
+import mapImg from '../../assets/map.png';
 
 // Icons
 const IconLocation = () => (

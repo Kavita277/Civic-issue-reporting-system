@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import './Auth.css';
 
 const IconBuilding = () => (
@@ -33,6 +34,30 @@ const IconCity = () => (
 );
 
 const Login = ({ onViewChange }) => {
+  const navigate = useNavigate();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+
+  const handleLogin = (e) => {
+    e.preventDefault();
+    
+    // MOCK LOGIN LOGIC
+    // If email contains 'admin', assign admin role. Otherwise user.
+    const role = email.toLowerCase().includes('admin') ? 'admin' : 'user';
+    const userRoleData = { user_id: 1, role: role };
+    
+    // Store in localStorage
+    localStorage.setItem('role', userRoleData.role);
+    localStorage.setItem('user_id', userRoleData.user_id);
+
+    // Role-based Redirection
+    if (role === 'admin') {
+      navigate('/dashboard');
+    } else {
+      navigate('/user');
+    }
+  };
+
   return (
     <div className="auth-page">
       <div className="auth-header">
@@ -45,16 +70,23 @@ const Login = ({ onViewChange }) => {
 
       <div className="auth-card">
         <h2 className="auth-card-title">Welcome Back</h2>
-        <p className="auth-card-desc">Please enter your credentials to access the dashboard.</p>
+        <p className="auth-card-desc">Please enter your credentials to access the system.</p>
 
-        <form onSubmit={(e) => { e.preventDefault(); onViewChange('dashboard'); }}>
+        <form onSubmit={handleLogin}>
           <div className="auth-form-group">
             <div className="auth-label">Email Address</div>
             <div className="auth-input-wrapper">
               <div className="auth-input-icon">
                 <IconEmail />
               </div>
-              <input type="email" className="auth-input" placeholder="name@cityhall.gov" required />
+              <input 
+                type="email" 
+                className="auth-input" 
+                placeholder="name@cityhall.gov or user@email.com" 
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required 
+              />
             </div>
           </div>
 
@@ -67,19 +99,29 @@ const Login = ({ onViewChange }) => {
               <div className="auth-input-icon">
                 <IconLock />
               </div>
-              <input type="password" className="auth-input" placeholder="••••••••" required />
+              <input 
+                type="password" 
+                className="auth-input" 
+                placeholder="••••••••" 
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required 
+              />
             </div>
           </div>
 
           <button type="submit" className="auth-btn auth-btn-primary">
-            Login to Dashboard <IconArrowRight />
+            Login <IconArrowRight />
           </button>
         </form>
 
         <div className="auth-divider"></div>
 
-        <button className="auth-btn auth-btn-secondary" type="button" onClick={() => onViewChange('dashboard')}>
-          <IconCity /> Sign in with City Auth
+        <button className="auth-btn auth-btn-secondary" type="button" onClick={() => {
+          localStorage.setItem('role', 'admin');
+          navigate('/dashboard');
+        }}>
+          <IconCity /> Sign in as Admin
         </button>
       </div>
 

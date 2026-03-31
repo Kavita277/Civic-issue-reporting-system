@@ -1,49 +1,52 @@
-// src/App.jsx
 import React from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate, useNavigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import './App.css';
 import Login from './Login';
 import Register from './Register';
-import Dashboard from './pages/Dashboard';
 
-// Helper components so we can use the `useNavigate` hook inside the Router
-function LoginScreen() {
-  const navigate = useNavigate();
-  return (
-    <Login onViewChange={(view) => {
-      if (view === 'dashboard') navigate('/dashboard');
-      if (view === 'register') navigate('/register');
-    }} />
-  );
-}
+// Admin Pages
+import Dashboard from './pages/admin/Dashboard';
+import Reports from './pages/admin/Reports';
+import Analytics from './pages/admin/Analytics';
 
-function RegisterScreen() {
-  const navigate = useNavigate();
-  return (
-    <Register onViewChange={(view) => {
-      if (view === 'dashboard') navigate('/dashboard');
-      if (view === 'login') navigate('/');
-    }} />
-  );
+// User Pages
+import UserDashboard from './pages/user/UserDashboard';
+
+// Helper component for Role-Based Protection & Redirects
+function ProtectedRoute({ element, allowedRole }) {
+  const role = localStorage.getItem('role');
+  
+  if (!role) {
+    return <Navigate to="/" replace />;
+  }
+  
+  if (allowedRole && role !== allowedRole) {
+    // Redirect to correct dashboard based on role
+    return <Navigate to={role === 'admin' ? '/dashboard' : '/user'} replace />;
+  }
+  
+  return element;
 }
 
 function App() {
   return (
     <Router>
       <Routes>
-        {/* Default route to Login */}
-        <Route path="/" element={<LoginScreen />} />
+        {/* Auth Routes */}
+        <Route path="/" element={<Login />} />
+        <Route path="/register" element={<Register onViewChange={() => {}} />} />
 
-        {/* Register route */}
-        <Route path="/register" element={<RegisterScreen />} />
+        {/* Admin Routes */}
+        <Route path="/dashboard" element={<ProtectedRoute element={<Dashboard />} allowedRole="admin" />} />
+        <Route path="/reports" element={<ProtectedRoute element={<Reports />} allowedRole="admin" />} />
+        <Route path="/analytics" element={<ProtectedRoute element={<Analytics />} allowedRole="admin" />} />
+        <Route path="/settings" element={<ProtectedRoute element={<Dashboard />} allowedRole="admin" />} />
 
-        {/* Our newly functional Dashboard route */}
-        <Route path="/dashboard" element={<Dashboard />} />
-
+        {/* User Route */}
+        <Route path="/user" element={<ProtectedRoute element={<UserDashboard />} allowedRole="user" />} />
+        
         {/* Fallback to root for any other URLs */}
-        <Route path="/reports" element={<Navigate to="/dashboard" />} />
-        <Route path="/analytics" element={<Navigate to="/dashboard" />} />
-        <Route path="/settings" element={<Navigate to="/dashboard" />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Router>
   );
